@@ -6,6 +6,12 @@ This repository integrates modules from the Magic Georeferencer QGIS plugin with
 Notebooks for preparing tracker tables, caculating photo extents, and staging for batch processing are located in the notebooks folder. 
 The scripts in the scripts folder are meant to be run from within the QGIS editor console. One georeferences a single photo (for testing), while the other georeferences batches of photos. 
 
+## Data Lifecycle
+- The original MHAPO index serves as the starting point for developing a primary table. Retrieved from here: https://www.arcgis.com/home/item.html?id=f260e4065a384e7ebee05b23362f380f#overview
+- This index is cleaned and improved to create a new source index with unique identifiers.
+- A new table, georef_index_blank, is created from this, with all processing fields initialized but empty. Some of the irrelevant fields from the source index are dropped. This table defines the schema for all other tables used in the georeferencing workflow. 
+- A batch is selected, using the exploratory cells at the beginning of 02_batch_prep.ipynb if necessary, and the year, county, and scale are specified in config.yml. From this, a batch tracker table is created, and preparation fields are populated. 
+- A main tracker table with all photo records, georef_index_main, will incorporate processing results from individual batch trackers to serve as an ongoing master log. 
 
 ## Tracker fields
 Fields in the tracker table report the outcome of each photo's matching and georeferencing process, as follows: 
