@@ -60,10 +60,17 @@ print(f"Photographs in tracker: {len(tracker)}")
 print(f"Chunk size: {cfg['chunk_size']}")
 
 # Initialize processing objects once.
-fetcher = TileFetcher()
 generator = GCPGenerator()
 georeferencer = Georeferencer(iface=iface)
 matcher = initialize_matcher()
+
+# only initialize fetcher if we're using esri world imagery
+# otherwise, it's my own module
+fetcher = (
+    TileFetcher()
+    if cfg["matching"]["reference_source"] == "esri_world_imagery"
+    else None
+)
 
 succeeded = 0
 skipped = 0

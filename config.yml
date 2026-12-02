@@ -3,23 +3,31 @@ mg_root: "C:/Users/eu01251115/LocalProjects/georefio"
 
 # current batch
 county: Carver
-years: [1963]
+years: [1937]
 scale: 20000    # find using MHAPO metadata
-chunk_size: 5   # null = no limit
+chunk_size: 3   # null = no limit
 
 # for testing with only 1 photo
 single_photo_id: "carver_1963_wm-1dd-228"
 
 # parameters
 matching:
-  reference_source: esri_world_imagery
+  reference_source: mngeo_wms      # options: mngeo_wms or esri_world_imagery
   reference_size: 832
   match_size: 512
   confidence_threshold: 0.20
   min_gcps: 6
 
+  wms:
+    url: "https://imageserver.gisdata.mn.gov/cgi-bin/wms"
+    layer: doq
+    reference_crs: EPSG:26915
+    version: "1.1.1"
+    format: image/jpeg
+    timeout: 60
+
 georeferencing:
-  target_crs: EPSG:3857
+  target_crs: EPSG:26915
   transform: polynomial_1
   resampling: cubic
   compression: LZW

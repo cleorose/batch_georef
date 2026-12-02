@@ -12,6 +12,8 @@ from qgis.PyQt.QtCore import QVariant
 from magic_georeferencer.core.model_manager import ModelManager
 from magic_georeferencer.core.matcher import Matcher
 
+from src.fetch_imagery import get_reference_image
+
 
 def select_photo(tracker_path, cty_year_id, layer="photos"):
     """Select one prepared photo from the tracker."""
@@ -51,35 +53,37 @@ def load_photo_image(image_path):
     return image
 
 
-def get_reference_image(
-    photo,
-    fetcher,
-    source_name="esri_world_imagery",
-    target_size=832,
-):
-    """Retrieve reference imagery using the prepared Web Mercator extent."""
+# This function is now handled in fetch_imagery.py
 
-    center_x = photo.geometry.x
-    center_y = photo.geometry.y
+# def get_reference_image(
+#     photo,
+#     fetcher,
+#     source_name="esri_world_imagery",
+#     target_size=832,
+# ):
+#     """Retrieve reference imagery using the prepared Web Mercator extent."""
 
-    half_width = photo["wm_width"] / 2
-    half_height = photo["wm_height"] / 2
+#     center_x = photo.geometry.x
+#     center_y = photo.geometry.y
 
-    extent = QgsRectangle(
-        center_x - half_width,
-        center_y - half_height,
-        center_x + half_width,
-        center_y + half_height,
-    )
+#     half_width = photo["wm_width"] / 2
+#     half_height = photo["wm_height"] / 2
 
-    image, actual_extent = fetcher.render_tiles_with_qgis(
-        extent=extent,
-        crs=QgsCoordinateReferenceSystem("EPSG:3857"),
-        source_name=source_name,
-        target_size=target_size,
-    )
+#     extent = QgsRectangle(
+#         center_x - half_width,
+#         center_y - half_height,
+#         center_x + half_width,
+#         center_y + half_height,
+#     )
 
-    return image, actual_extent
+#     image, actual_extent = fetcher.render_tiles_with_qgis(
+#         extent=extent,
+#         crs=QgsCoordinateReferenceSystem("EPSG:3857"),
+#         source_name=source_name,
+#         target_size=target_size,
+#     )
+
+#     return image, actual_extent
 
 def initialize_matcher():
     """Load the matching model and return a ready-to-use Matcher."""
@@ -201,15 +205,24 @@ def process_one_photo(
     print(f"Historical image: {image_src.shape}")
 
     # 2. Retrieve reference imagery.
-    image_ref, ref_extent = get_reference_image(
+    image_ref, ref_extent, ref_crs = get_reference_image(
         photo,
         fetcher,
-        source_name=cfg["matching"]["reference_source"],
-        target_size=cfg["matching"]["reference_size"],
+        cfg["matching"],
     )
 
     print(f"Reference image: {image_ref.shape}")
     print(f"Reference extent: {ref_extent.toString()}")
+    print(f"Reference CRS: {ref_crs.authid()}")
+
+    target_crs = QgsCoordinateReferenceSystem(
+        cfg["georeferencing"]["target_crs"]
+    )
+
+    if ref_crs != target_crs:
+        raise ValueError(
+            "Different reference and target CRSs not currently supported."
+        )
 
     # 3. Match historical and reference imagery.
     match_result = matcher.match_single_scale(
@@ -241,7 +254,7 @@ def process_one_photo(
     gcps = generator.matches_to_gcps(
         match_result=filtered_result,
         ref_extent=ref_extent,
-        ref_crs=QgsCoordinateReferenceSystem("EPSG:3857"),
+        ref_crs=ref_crs,        # use the CRS returned in step 2!
         ref_image_size=(image_ref.shape[1], image_ref.shape[0]),
         src_image_size=(image_src.shape[1], image_src.shape[0]),
         downsample_factor=1.0,
@@ -297,7 +310,7 @@ def update_georef_status(
     status,
     error=None,
 ):
-    """Record the georeferencing status of one photograph."""
+    """Record the georeferencing status of one photograph in the geopackage table."""
 
     layer = QgsVectorLayer(
         f"{tracker_path}|layername=photos",
