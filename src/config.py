@@ -31,7 +31,11 @@ def load_config(config_path=None):
     # find MG plugin
     mg_root = Path(cfg["mg_root"]).expanduser().resolve()
 
-    batch_name = cfg["batch_name"]
+    county = str(cfg["county"]).strip().lower().replace(" ", "_")
+    years = "_".join(str(year) for year in cfg["years"])
+    scale = str(cfg["scale"])
+
+    batch_name = f"{county}_{years}_{scale}"
 
     # Generate paths
     cfg["paths"] = {
@@ -54,18 +58,20 @@ def photo_paths(photo, cfg):
 
     county = str(photo["county"]).strip().lower().replace(" ", "_")
     year = str(int(photo["year"]))
+    scale = str(cfg["scale"])
 
-    folder = f"{county}_{year}"
+    source_folder = f"{county}_{year}"
+    output_folder = f"{county}_{year}_{scale}"
 
     return {
         "jpeg": (
             cfg["paths"]["downloads"]
-            / f"{folder}_originals"
+            / f"{source_folder}_originals"
             / f"{photo_id}_original.jpg"
         ),
         "geotiff": (
             cfg["paths"]["outputs"]
-            / f"{folder}_georef"
-            / f"{photo_id}_georef.tif"
+            / f"{output_folder}_georef"
+            / f"{photo_id}_{scale}_georef.tif"
         ),
     }
