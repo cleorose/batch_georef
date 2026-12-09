@@ -3,9 +3,9 @@ mg_root: "C:/Users/eu01251115/LocalProjects/georefio"
 
 # current batch
 county: Carver
-years: [1951]
+years: [1963]
 scale: 20000    # find using MHAPO metadata
-chunk_size: 4   # null = no limit
+chunk_size: 2   # null = no limit
 
 # for testing with only 1 photo
 single_photo_id: "carver_1963_wm-1dd-228"
