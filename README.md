@@ -3,13 +3,28 @@
 This repository integrates modules from the Magic Georeferencer QGIS plugin with additional code for preparing, processing, and tracking batches of historic airphotos stored in the Borchert Map Library's MHAPO collection. 
 
 ## Project structure
-Notebooks for preparing tracker tables, caculating photo extents, and staging for batch processing are located in the notebooks folder. 
-The scripts in the scripts folder are meant to be run from within the QGIS editor console. One georeferences a single photo (for testing), while the other georeferences batches of photos. 
+- Notebooks for preparing tracker tables, caculating photo extents, and staging for batch processing are located in the notebooks folder. 
+- The scripts in the scripts folder are meant to be run from within the QGIS editor console. One georeferences a single photo (for testing), while the other georeferences batches of photos. 
+- Source functions used by both notebooks and scripts are found ing the /src folder. 
+- Tables and photos are stored by default in an ignored /data folder within the repo. 
 
-## Data Lifecycle
-- The original MHAPO index serves as the starting point for developing a primary table. Retrieved from here: https://www.arcgis.com/home/item.html?id=f260e4065a384e7ebee05b23362f380f#overview
-- This index is cleaned and improved to create a new source index with unique identifiers.
-- A new table, georef_index_blank, is created from this, with all processing fields initialized but empty. Some of the irrelevant fields from the source index are dropped. This table defines the schema for all other tables used in the georeferencing workflow. 
+## Workflow Overview
+### Notebooks for Preparation
+
+#### Notebook 01
+- Notebook 01_source_index_cleaning is used to clean the original historic airphotos index used to populate MHAPO. This is retrieved as a shapefile from the University of Minnesota's AGOL: https://www.arcgis.com/home/item.html?id=f260e4065a384e7ebee05b23362f380f#overview. 
+- It saves a copy of the original with the the row order explicitly preserved in the unique column source_row, airphoto_index_original.gpkg.
+- It produces a cleaned table, airphoto_index_cleaned.gpkg, which includes the source_row unique id to be used as a join key, as well as the human-readable id field cty_year_id and some fields documenting cleaning methods. 
+- Theoretically, this notebook should only need to be run once per machine. Its outputs are used as inputs for notebook 02 but not beyond that.
+- The cleaned version of the table may be provided to the UMN at some point, but until then, this notebook exists to document and reproduce the cleaning process. 
+
+#### Notebook 02
+- Notebook 02_georef_index_prep uses the airphoto_index_cleaned table from the previous step and creates primary tracker table, georef_index_blank. 
+- This table has all the fields we'll need to use to track our workflow, initialized but empty. Some of the irrelevant fields from the source index are dropped. 
+- This table defines the schema for all other tables used in the georeferencing workflow. 
+
+#### Notebook 03
+- 
 - A batch is selected, using the exploratory cells at the beginning of 02_batch_prep.ipynb if necessary, and the year, county, and scale are specified in config.yml. From this, a batch tracker table is created, and preparation fields are populated. 
 - A main tracker table with all photo records, georef_index_main, will incorporate processing results from individual batch trackers to serve as an ongoing master log. 
 
