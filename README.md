@@ -11,6 +11,7 @@ This repository integrates modules from the Magic Georeferencer QGIS plugin with
 ## Getting Started
 
 - clone the repo
+- install uv 
 - use uv sync to recreate the environment
 - the empty folder historic_airphoto_index should exist in the data folder. Get a copy of either the original historic airphoto index from the University of Minnesota's ArcGIS Online
 
