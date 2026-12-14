@@ -2,14 +2,20 @@
 
 This repository integrates modules from the Magic Georeferencer QGIS plugin with additional code for preparing, processing, and tracking batches of historic airphotos stored in the Borchert Map Library's MHAPO collection. 
 
-## Project structure
+## Project Structure
 - Notebooks for preparing tracker tables, caculating photo extents, and staging for batch processing are located in the notebooks folder. 
 - The scripts in the scripts folder are meant to be run from within the QGIS editor console. One georeferences a single photo (for testing), while the other georeferences batches of photos. 
 - Source functions used by both notebooks and scripts are found ing the /src folder. 
 - Tables and photos are stored by default in an ignored /data folder within the repo. 
 
+## Getting Started
+
+- clone the repo
+- use uv sync to recreate the environment
+- the empty folder historic_airphoto_index should exist in the data folder. Get a copy of either the original historic airphoto index from the University of Minnesota's ArcGIS Online
+
 ## Workflow Overview
-### Notebooks for Preparation
+### Notebooks for preparation
 
 #### Notebook 01
 - Notebook 01_source_index_cleaning is used to clean the original historic airphotos index used to populate MHAPO. This is retrieved as a shapefile from the University of Minnesota's AGOL: https://www.arcgis.com/home/item.html?id=f260e4065a384e7ebee05b23362f380f#overview. 
@@ -24,7 +30,7 @@ This repository integrates modules from the Magic Georeferencer QGIS plugin with
 - This table defines the schema for all other tables used in the georeferencing workflow. 
 
 #### Notebook 03
-- 
+
 - A batch is selected, using the exploratory cells at the beginning of 02_batch_prep.ipynb if necessary, and the year, county, and scale are specified in config.yml. From this, a batch tracker table is created, and preparation fields are populated. 
 - A main tracker table with all photo records, georef_index_main, will incorporate processing results from individual batch trackers to serve as an ongoing master log. 
 
