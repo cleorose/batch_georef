@@ -1,6 +1,15 @@
-# custom stuff
+# ---- Project data ----
 
-/data
+# ignore data contents by default
+/data/*
+
+# Track designated index tables.
+!/data/index/
+/data/index/*
+!/data/index/airphoto_index_original.gpkg
+!/data/index/airphoto_index_cleaned.gpkg
+!/data/index/georef_index.gpkg
+!/data/index/airphoto_metadata.csv
 
 # ---- Python ----
 __pycache__/

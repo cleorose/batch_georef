@@ -85,11 +85,15 @@ for _, photo in tracker.iterrows():
     jpeg_path = paths["jpeg"]
     output_path = paths["geotiff"]
 
-    # Skip photographs with existing outputs.
-    if output_path.is_file():
-        print(f"SKIP: {photo_id} (output exists)")
+    # Skip photographs that weren't successfully prepared OR have already been successfully georeferenced
+    if photo["prep_status"] != "prepared":
         skipped += 1
         continue
+
+    if photo["georef_status"] == "success":
+        if output_path.is_file():
+            skipped += 1
+            continue
 
     # Stop after attempting the configured number of photographs.
     if chunk_size is not None and attempted >= chunk_size:

@@ -34,7 +34,8 @@ georeferencing:
 
 # relative paths
 data_dir: "data"
-index: "data/main_index_blank.gpkg"
+index: "data/georef_index_blank.gpkg"
+original_index: "data/historic_airphoto_index/airphoto_index_cleaned.gpkg"
 
 # -------------------------------------
 #
