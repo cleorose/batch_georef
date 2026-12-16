@@ -66,3 +66,10 @@ For example, in the Carver County 1951 collection, 158 of 273 photographs lack e
 Windows File Explorer may display a default resolution of 96 DPI for images without embedded resolution metadata. This value should not be used to calculate ground extents.
 
 Photographs without sufficient metadata are assigned a failed_prep status and excluded from batch georeferencing. Future improvements may include recovering scanning specifications, reconciling duplicate photographs, or supporting manually supplied DPI values.
+
+## next steps
+
+talk to UMN map library: 
+- what folder structure would it be most helpful to have georeferenced photos in? ( county / year, year / county, or year / flight code, etc)
+- UTM 15? 
+- 
