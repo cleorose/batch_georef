@@ -8,14 +8,24 @@ This repository integrates modules from the Magic Georeferencer QGIS plugin with
 - Source functions used by both notebooks and scripts are found ing the /src folder. 
 - Tables and photos are stored by default in an ignored /data folder within the repo. 
 
-## Getting Started
+### Data folder file paths
 
-- clone the repo
+- The data directory is specificed in the data_dir field in config.yml. By default, it is a subfolder named 'data' within the project root. 
+- The repository comes with this data folder (batch_georef/data). It contains an 'index' folder containing the workflow tracking tables. All other contents of this folder are gitignored. 
+- All input and output paths are resolved relative to the data directory. This happens in the cfg["paths"] dictionary in the load_config function in config.py, which includes **"index": data_dir / "index" / "georef_index.gpkg"**, **"downloads": data_dir / "downloads"**, and **"outputs": data_dir / "georeferenced"**.
+- Photo subfolders and output paths are managed by the photo_paths function in config.py.
+
+## Walkthrough
+### Getting started
+
+- clone this repo
 - install uv 
 - use uv sync to recreate the environment
-- the empty folder historic_airphoto_index should exist in the data folder. Get a copy of either the original historic airphoto index from the University of Minnesota's ArcGIS Online
+- clone the Magic Georeferencer repo, and specify its project root path (the georefio folder) in the mg_root field in config.yml
+- manually download the models (instructions coming soon)
+- the tracker table, 
 
-## Workflow Overview
+## How it works
 ### Notebooks for preparation
 
 #### Notebook 01
@@ -35,7 +45,16 @@ This repository integrates modules from the Magic Georeferencer QGIS plugin with
 - A batch is selected, using the exploratory cells at the beginning of 02_batch_prep.ipynb if necessary, and the year, county, and scale are specified in config.yml. From this, a batch tracker table is created, and preparation fields are populated. 
 - A main tracker table with all photo records, georef_index_main, will incorporate processing results from individual batch trackers to serve as an ongoing master log. 
 
-## Tracker fields
+### Handling ground scale to determine extent
+
+Scales are tried in the following order:
+1. The photo's doc_scale value, if available. This was joined to georef_index from airphoto_metadata.csv. If that's Null, then - 
+2. Scales that have successfully worked for georeferencing other photographs from the same flight code and/or year, ordered by frequency of success
+3. The scales specified in scale_guesses in config.yml
+
+The current candidate scale is kept in a Python variable. The scale field is populated when georeferencing succeeds. 
+
+## Index tracking fields
 Fields in the tracker table report the outcome of each photo's matching and georeferencing process, as follows: 
 - Field | Meaning
 - match_count | Number of feature correspondences the matching model initially identified between the historical photo and reference imagery.
@@ -45,9 +64,7 @@ Fields in the tracker table report the outcome of each photo's matching and geor
 - match_seconds | Time spent performing the matching operation.
 - gcp_count | Number of ground control points generated from the filtered matches.
 
-## Usage guide
-
-More instructions coming soon.
+## Other stuff 
 
 To clear module cache in QGIS:
 import importlib
