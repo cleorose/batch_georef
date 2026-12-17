@@ -1,18 +1,26 @@
 # machine specific paths
-mg_root: "C:/Users/eu01251115/LocalProjects/georefio"
+mg_root: "C:/Users/eu01251115/LocalProjects/georefio" # local clone of Magic Georeferencer plugin repo root
 
-# current batch
-county: Carver
-years: [1963]
-scale: 20000    # find using MHAPO metadata
-chunk_size: 2   # null = no limit
+# relative paths
+data_dir: "data"
 
-# for testing with only 1 photo
-single_photo_id: "carver_1963_wm-1dd-228"
+# batch management
+chunk_size: 2           # maximum photos to attempt per run. Null = no limit
 
-# parameters
+# SQL WHERE expression to define a subset of photos for batch processing
+# leave Null to process entire table (but if you do, set a batch size)
+subset_query: "cty_year_id = 'carver_1963_wm-1dd-228'"     
+
+# preparation 
+scale_guesses: []
+
+download_timeout: 60    # seconds
+
+# RECOMMEND LEAVING DEFAULTS FOR ALL FOLLOWING SETTINGS
+
+# matching parameters
 matching:
-  reference_source: mngeo_wms      # options: mngeo_wms or esri_world_imagery
+  reference_source: mngeo_wms      # options: mngeo_wms or esri_world_imagery. 
   reference_size: 832
   match_size: 512
   confidence_threshold: 0.20
@@ -26,16 +34,12 @@ matching:
     format: image/jpeg
     timeout: 60
 
+# georeferencing paramters
 georeferencing:
   target_crs: EPSG:26915
   transform: polynomial_1
   resampling: cubic
   compression: LZW
-
-# relative paths
-data_dir: "data"
-index: "data/georef_index_blank.gpkg"
-original_index: "data/historic_airphoto_index/airphoto_index_cleaned.gpkg"
 
 # -------------------------------------
 #
@@ -52,3 +56,12 @@ original_index: "data/historic_airphoto_index/airphoto_index_cleaned.gpkg"
 #   transform: polynomial_1
 #   resampling: cubic
 #   compression: LZW
+
+# old stuff
+# # for manual subset prep
+# county: Carver
+# years: [1963]
+# scale: 20000    # find using MHAPO metadata
+
+# # for testing with only 1 photo
+# single_photo_id: "carver_1963_wm-1dd-228"
