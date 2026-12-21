@@ -12,9 +12,13 @@ chunk_size: 2           # maximum photos to attempt per run. Null = no limit
 subset_query: "cty_year_id = 'carver_1963_wm-1dd-228'"     
 
 # preparation 
-scale_guesses: []
+scale_guesses: [20000, 15840, 9600, 10000]
 
 download_timeout: 60    # seconds
+
+# georeferencing
+# success_field = Null
+#success_threshold = Null
 
 # RECOMMEND LEAVING DEFAULTS FOR ALL FOLLOWING SETTINGS
 
