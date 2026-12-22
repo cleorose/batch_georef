@@ -2,16 +2,16 @@
 mg_root: "C:/Users/eu01251115/LocalProjects/georefio" 
 
 # Data directory
-# when set to "data" subfolder of repository, this has special gitignore rules that are important!
-# either leave default or move outside of repository. do not commit entire folder to github.
+# when set to "data" subfolder of repository, this has special gitignore rules!
+# either leave default or move out of repository. do not commit entire folder to github.
 data_dir: "data"
+
+# SQL WHERE expression to select a set of photos from georef_index
+# leave Null to process entire table (but if you do, set a batch size)
+subset_query: "county = 'Carver' AND year = 1963 AND doc_scale IS NOT NULL"  
 
 # batch management
 chunk_size: 2           # maximum photos to attempt per run. Null = no limit
-
-# SQL WHERE expression to define a subset of photos for batch processing
-# leave Null to process entire table (but if you do, set a batch size)
-subset_query: "county = 'Carver' AND year = 1963 AND doc_scale IS NOT NULL"  
 
 # preparation 
 scale_guesses: [20000, 15840, 9600, 10000]
