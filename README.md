@@ -101,3 +101,9 @@ When we update georeferencing.py and georef_batch.py, we'll need to:
 - Remove the TileFetcher import and initialization.
 - Update calls to get_reference_image().
 Just remember that the main batch script must ensure the photo geometries are in the configured reference CRS.
+
+
+georef_status	Meaning
+success	Meets quality criteria and produces an output
+rejected	Matching completed, but quality or GCP requirements were not met
+failed	A technical error prevented completion

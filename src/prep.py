@@ -127,8 +127,8 @@ def calculate_photo_extent(metadata, scale):
 def prepare_photo(url, jpeg_path, scale, timeout=60):
     """Download and prepare one photograph using a supplied scale.
 
-    Returns preparation results using master index field names.
-    Does not modify the master index.
+    Returns preparation results using georef_index field names.
+    Does not modify the georef_index.
     """
 
     result = {

@@ -42,7 +42,7 @@ matching:
 
 # georeferencing paramters
 georeferencing:
-  target_crs: EPSG:26915
+  target_crs: EPSG:26915    # must match reference crs!
   transform: polynomial_1
   resampling: cubic
   compression: LZW
