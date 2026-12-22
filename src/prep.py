@@ -2,8 +2,6 @@ from pathlib import Path
 import requests
 from PIL import Image
 import math
-from numbers import Real
-import geopandas as gpd
 
 def validate_jpeg(image_path):
     """Check that a file is a recognizable JPEG."""
@@ -163,79 +161,3 @@ def prepare_photo(url, jpeg_path, scale, timeout=60):
         result["prep_error"] = f"{type(exc).__name__}: {exc}"
 
     return result
-
-
-# ----------------------------
-# RETIRED
-
-def ground_to_mercator_extent(ground_extent_m, latitude):
-    """Convert approximate ground extent to EPSG:3857 coordinate extent."""
-
-    try:
-        latitude = float(latitude)
-    except (TypeError, ValueError):
-        raise ValueError("Latitude must be numeric.")
-
-    if not math.isfinite(latitude) or not -85 < latitude < 85:
-        raise ValueError("Latitude is outside the supported range.")
-
-    return ground_extent_m / math.cos(math.radians(latitude))
-
-
-def update_tracker(tracker_path, results_df, layer="photos"):
-    """Update successfully prepared photos in a tracker GeoPackage."""
-
-    if results_df.empty:
-        return 0
-
-    tracker = gpd.read_file(tracker_path, layer=layer)
-
-    # Verify that cty_year_id uniquely identifies each record
-    if not tracker["cty_year_id"].is_unique:
-        raise ValueError("Duplicate cty_year_id values in tracker")
-
-    if not results_df["cty_year_id"].is_unique:
-        raise ValueError("Duplicate cty_year_id values in results")
-
-    # Use cty_year_id to match results to existing tracker records.
-    updates = results_df.set_index("cty_year_id")
-    matched = tracker["cty_year_id"].isin(updates.index)
-
-    if matched.sum() != len(results_df):
-        raise ValueError("Some results have no matching tracker record")
-
-    # Copy preparation metadata from results into matching tracker rows.
-    for column in [
-        "width_px",
-        "height_px",
-        "dpi_x",
-        "dpi_y",
-        "ground_width",
-        "ground_height",
-        "wm_width",
-        "wm_height",
-        "date_prepared",
-    ]:
-        values = tracker["cty_year_id"].map(updates[column])
-        tracker.loc[matched, column] = values.loc[matched]
-
-    # Set status according to whether preparation succeeded or failed.
-    errors = tracker["cty_year_id"].map(updates["error"])
-
-    succeeded = matched & errors.isna()
-    failed = matched & errors.notna()
-
-    tracker.loc[succeeded, "status"] = "prepared"
-    tracker.loc[failed, "status"] = "failed_prep"
-
-    # Save error messages in the tracker for troubleshooting.
-    tracker.loc[matched, "error"] = errors.loc[matched]
-
-    # Save tracker
-    tracker.to_file(
-        tracker_path,
-        layer=layer,
-        driver="GPKG",
-    )
-
-    return int(matched.sum())

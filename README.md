@@ -89,4 +89,15 @@ Photographs without sufficient metadata are assigned a failed_prep status and ex
 talk to UMN map library: 
 - what folder structure would it be most helpful to have georeferenced photos in? ( county / year, year / county, or year / flight code, etc)
 - UTM 15? 
-- 
+
+## Future improvements
+- add scale guessing 
+
+
+Remember for our upcoming refactor
+When we update georeferencing.py and georef_batch.py, we'll need to:
+- Remove all references to reference_source.
+- Remove the fetcher argument from process_one_photo().
+- Remove the TileFetcher import and initialization.
+- Update calls to get_reference_image().
+Just remember that the main batch script must ensure the photo geometries are in the configured reference CRS.

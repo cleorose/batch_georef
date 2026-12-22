@@ -7,43 +7,17 @@ from PIL import Image, UnidentifiedImageError
 
 from qgis.core import (
     QgsRectangle,
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsPointXY,
-    QgsProject,
+    QgsCoordinateReferenceSystem
 )
 
+def calculate_reference_extent(photo):
+    """Calculate the estimated photograph extent in projected meters."""
 
-def calculate_reference_extent(photo, reference_crs):
-    """Calculate approx geographic extent of the target photo in the reference CRS."""
+    center_x = photo.geometry.x
+    center_y = photo.geometry.y
 
-    crs = QgsCoordinateReferenceSystem(reference_crs)
-
-    center = QgsPointXY(
-        photo.geometry.x,
-        photo.geometry.y,
-    )
-
-    if reference_crs == "EPSG:3857":
-        width = float(photo["wm_width"])
-        height = float(photo["wm_height"])
-
-    elif reference_crs == "EPSG:26915":
-        transform = QgsCoordinateTransform(
-            QgsCoordinateReferenceSystem("EPSG:3857"),
-            crs,
-            QgsProject.instance(),
-        )
-
-        center = transform.transform(center)
-
-        width = float(photo["ground_width"])
-        height = float(photo["ground_height"])
-
-    else:
-        raise ValueError(
-            f"Unsupported reference CRS: {reference_crs}"
-        )
+    width = float(photo["ground_width"])
+    height = float(photo["ground_height"])
 
     if not all(
         math.isfinite(v) and v > 0
@@ -51,11 +25,14 @@ def calculate_reference_extent(photo, reference_crs):
     ):
         raise ValueError("Invalid reference extent dimensions")
 
+    if not all(math.isfinite(v) for v in (center_x, center_y)):
+        raise ValueError("Invalid photograph center coordinates")
+
     return QgsRectangle(
-        center.x() - width / 2,
-        center.y() - height / 2,
-        center.x() + width / 2,
-        center.y() + height / 2,
+        center_x - width / 2,
+        center_y - height / 2,
+        center_x + width / 2,
+        center_y + height / 2,
     )
 
 def calculate_reference_size(extent, target_size):
@@ -136,13 +113,13 @@ def fetch_wms_image(extent, wms_cfg, target_size):
             f"{response.text[:500]}"
         ) from exc
 
-    if image.std() < 1:
+    if image.std(axis=(0, 1)).max() < 1:
         raise RuntimeError("WMS returned a nearly blank image")
 
     return image, extent
 
 
-def get_reference_image(photo, fetcher, matching_cfg):
+def get_reference_image(photo, matching_cfg):
     """Retrieve reference imagery from the configured source.
 
     Returns:
@@ -151,48 +128,19 @@ def get_reference_image(photo, fetcher, matching_cfg):
         crs: QgsCoordinateReferenceSystem
     """
 
-    source = matching_cfg["reference_source"]
     target_size = matching_cfg["reference_size"]
+    wms_cfg = matching_cfg["wms"]
 
-    if source == "esri_world_imagery":
+    extent = calculate_reference_extent(photo)
 
-        reference_crs = "EPSG:3857"
-
-        extent = calculate_reference_extent(
-            photo,
-            reference_crs,
-        )
-
-        image, actual_extent = fetcher.render_tiles_with_qgis(
-            extent=extent,
-            crs=QgsCoordinateReferenceSystem(reference_crs),
-            source_name=source,
-            target_size=target_size,
-        )
-
-    elif source == "mngeo_wms":
-
-        wms_cfg = matching_cfg["wms"]
-        reference_crs = wms_cfg["reference_crs"]
-
-        extent = calculate_reference_extent(
-            photo,
-            reference_crs,
-        )
-
-        image, actual_extent = fetch_wms_image(
-            extent,
-            wms_cfg,
-            target_size,
-        )
-
-    else:
-        raise ValueError(
-            f"Unknown reference source: {source}"
-        )
+    image, actual_extent = fetch_wms_image(
+        extent,
+        wms_cfg,
+        target_size,
+    )
 
     return (
         image,
         actual_extent,
-        QgsCoordinateReferenceSystem(reference_crs),
+        QgsCoordinateReferenceSystem(wms_cfg["reference_crs"]),
     )

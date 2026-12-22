@@ -51,7 +51,13 @@ def validate_config(cfg):
     if not math.isfinite(threshold):
         raise ValueError("success_threshold must be finite.")
 
+    reference_crs = cfg["matching"]["wms"]["reference_crs"]
+    target_crs = cfg["georeferencing"]["target_crs"]
 
+    if reference_crs != target_crs:
+        raise ValueError(
+            "Reference and target CRSs must match."
+        )
 
 def load_config(config_path=None):
     """Load settings from config.yml and resolve filesystem paths."""

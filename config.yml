@@ -27,14 +27,13 @@ success_threshold: 15
 
 # matching parameters
 matching:
-  reference_source: mngeo_wms      # options: mngeo_wms or esri_world_imagery. 
   reference_size: 832
   match_size: 512
   confidence_threshold: 0.20
   min_gcps: 6
 
-  wms:
-    url: "https://imageserver.gisdata.mn.gov/cgi-bin/wms"
+  wms:    # reference imagery
+    url: "https://imageserver.gisdata.mn.gov/cgi-bin/wms" # should be a UTM WMS
     layer: doq
     reference_crs: EPSG:26915
     version: "1.1.1"

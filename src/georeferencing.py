@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import geopandas as gpd
 import numpy as np
 from PIL import Image
@@ -13,33 +11,6 @@ from magic_georeferencer.core.model_manager import ModelManager
 from magic_georeferencer.core.matcher import Matcher
 
 from src.fetch_imagery import get_reference_image
-
-
-def select_photo(tracker_path, cty_year_id, layer="photos"):
-    """Select one prepared photo from the tracker."""
-
-    tracker = gpd.read_file(tracker_path, layer=layer)
-
-    matches = tracker.loc[
-        tracker["cty_year_id"].astype(str) == str(cty_year_id)
-    ]
-
-    if len(matches) != 1:
-        raise ValueError(
-            f"Expected one photo with cty_year_id={cty_year_id}, "
-            f"found {len(matches)}"
-        )
-
-    photo = matches.iloc[0]
-
-    if (
-        photo["error"] is not None
-        and not gpd.pd.isna(photo["error"])
-    ):
-        raise ValueError(f"Photo has preparation error: {photo['error']}")
-
-    return photo
-
 
 def load_photo_image(image_path):
     """Load an existing historical JPEG as an RGB NumPy array."""
@@ -107,74 +78,7 @@ def initialize_matcher():
     return matcher
 
 
-def update_match_metrics(tracker_path, cty_year_id, metrics):
-    """Add missing metric fields and update one tracker record."""
 
-    layer = QgsVectorLayer(
-        f"{tracker_path}|layername=photos",
-        "tracker",
-        "ogr",
-    )
-
-    if not layer.isValid():
-        raise RuntimeError("Could not open tracker layer")
-
-    # Add any missing columns
-    field_types = {
-        "match_count": QVariant.Int,
-        "inlier_count": QVariant.Int,
-        "gcp_count": QVariant.Int,
-        "confidence": QVariant.Double,
-        "geometric_score": QVariant.Double,
-        "distribution_quality": QVariant.Double,
-        "match_seconds": QVariant.Double,
-    }
-
-    layer.startEditing()
-
-    try:
-        existing = set(layer.fields().names())
-
-        for name, field_type in field_types.items():
-            if name not in existing:
-                if not layer.addAttribute(QgsField(name, field_type)):
-                    raise RuntimeError(f"Could not add field: {name}")
-
-        layer.updateFields()
-
-        # Find the requested photograph
-        features = [
-            f for f in layer.getFeatures()
-            if str(f["cty_year_id"]) == str(cty_year_id)
-        ]
-
-        if len(features) != 1:
-            raise ValueError(
-                f"Expected one photo for {cty_year_id}, found {len(features)}"
-            )
-
-        feature = features[0]
-
-        # Update its metrics
-        for name, value in metrics.items():
-            if not layer.changeAttributeValue(
-                feature.id(),
-                layer.fields().indexFromName(name),
-                value,
-            ):
-                raise RuntimeError(f"Could not update field: {name}")
-
-        if not layer.commitChanges():
-            raise RuntimeError(
-                f"Could not save tracker: {layer.commitErrors()}"
-            )
-
-    except Exception:
-        if layer.isEditable():
-            layer.rollBack()
-        raise
-
-    print(f"Updated tracker metrics for photo {cty_year_id}")
 
 # ---------
 # wrapper functions
