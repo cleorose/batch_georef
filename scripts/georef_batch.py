@@ -1,4 +1,7 @@
+# --- Imports and Configuration ---
+
 import sys
+
 from pathlib import Path
 import geopandas as gpd
 
@@ -6,13 +9,21 @@ import geopandas as gpd
 from contextlib import redirect_stdout
 from io import StringIO
 
-# Locate project root for execution in QGIS Python console.
+from qgis.core import (
+    QgsVectorLayer,
+    QgsCoordinateReferenceSystem,
+    QgsUnitTypes,
+)
+from qgis.PyQt.QtCore import QDateTime
+from qgis.utils import iface
+
+# Locate repostiory root for execution in QGIS Python console.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-#Load configuration.
+# Load config
 from src.config import load_config, photo_paths
 cfg = load_config()
 
@@ -22,22 +33,26 @@ MG_ROOT = cfg["paths"]["mg_root"]
 if str(MG_ROOT) not in sys.path:
     sys.path.insert(0, str(MG_ROOT))
 
-# Import external dependencies
-from magic_georeferencer.core.tile_fetcher import TileFetcher
+# Import Magic Georeferencer modules
 from magic_georeferencer.core.gcp_generator import GCPGenerator
 from magic_georeferencer.core.georeferencer import Georeferencer
 
-
-# Import project functions
+# Import other project functions
+from src.prep import prepare_photo
+from src.index import (
+    select_photo_ids,
+    update_georef_index,
+)
 from src.georeferencing import (
     initialize_matcher,
-    process_one_photo,
-    update_match_metrics,
-    update_georef_status
+    georeference_photo,
 )
 
-# Paths
-TRACKER_PATH = cfg["paths"]["tracker"]
+# Path to georeferencing index
+INDEX_PATH = cfg["paths"]["index"]
+
+if not INDEX_PATH.is_file():
+    raise FileNotFoundError(INDEX_PATH)
 
 # ----------
 # Batch workflow

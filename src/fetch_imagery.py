@@ -1,3 +1,5 @@
+# This module handles retrieval of image tiles to be used as a reference for georeferencing.
+
 from io import BytesIO
 import math
 

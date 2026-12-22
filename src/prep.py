@@ -1,3 +1,5 @@
+# This module handles downloading photos and calculating extents. 
+
 from pathlib import Path
 import requests
 from PIL import Image
