@@ -1,7 +1,10 @@
 # This module handles georeferencing operations, including matching, quality assessment, and transformation
 
+import math
 import numpy as np
 from PIL import Image
+from contextlib import redirect_stdout
+from io import StringIO
 
 from qgis.core import (
     QgsCoordinateReferenceSystem
@@ -116,11 +119,12 @@ def georeference_photo(
             )
 
         # 3. Match historical and reference imagery.
-        match_result = matcher.match_single_scale(
-            image_src,
-            image_ref,
-            size=cfg["matching"]["match_size"],
-        )
+        with redirect_stdout(StringIO()):   # this suppresses very verbose reporting from MG plugin
+            match_result = matcher.match_single_scale(
+                image_src,
+                image_ref,
+                size=cfg["matching"]["match_size"],
+            )
 
         print("\nMATCHING RESULTS")
         print("Matches:", match_result.num_matches())
@@ -151,10 +155,11 @@ def georeference_photo(
         print("Mean confidence:", result["confidence"])
 
         # 4. Filter matches.
-        filtered_result = matcher.filter_matches(
-            match_result,
-            confidence_threshold=cfg["matching"]["confidence_threshold"],
-        )
+        with redirect_stdout(StringIO()):   # this suppresses very verbose reporting from MG plugin
+            filtered_result = matcher.filter_matches(
+                match_result,
+                confidence_threshold=cfg["matching"]["confidence_threshold"],
+            )
 
         result["inlier_count"] = int(filtered_result.num_matches())
 
@@ -168,14 +173,15 @@ def georeference_photo(
             return result
 
         # 5. Generate GCPs.
-        gcps = generator.matches_to_gcps(
-            match_result=filtered_result,
-            ref_extent=ref_extent,
-            ref_crs=ref_crs,        
-            ref_image_size=(image_ref.shape[1], image_ref.shape[0]),
-            src_image_size=(image_src.shape[1], image_src.shape[0]),
-            downsample_factor=1.0,
-        )
+        with redirect_stdout(StringIO()):   # this suppresses very verbose reporting from MG plugin
+            gcps = generator.matches_to_gcps(
+                match_result=filtered_result,
+                ref_extent=ref_extent,
+                ref_crs=ref_crs,        
+                ref_image_size=(image_ref.shape[1], image_ref.shape[0]),
+                src_image_size=(image_src.shape[1], image_src.shape[0]),
+                downsample_factor=1.0,
+            )
 
         result["gcp_count"] = len(gcps)
 
@@ -205,15 +211,16 @@ def georeference_photo(
         # 7. Georeference photograph.
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        success, message = georeferencer.georeference_image(
-            source_image_path=jpeg_path,
-            gcps=gcps,
-            output_path=output_path,
-            target_crs=target_crs,
-            transform_type=cfg["georeferencing"]["transform"],
-            resampling=cfg["georeferencing"]["resampling"],
-            compression=cfg["georeferencing"]["compression"],
-        )
+        with redirect_stdout(StringIO()):   # this suppresses very verbose reporting from MG plugin
+            success, message = georeferencer.georeference_image(
+                source_image_path=jpeg_path,
+                gcps=gcps,
+                output_path=output_path,
+                target_crs=target_crs,
+                transform_type=cfg["georeferencing"]["transform"],
+                resampling=cfg["georeferencing"]["resampling"],
+                compression=cfg["georeferencing"]["compression"],
+            )
 
         if not success:
             raise RuntimeError(

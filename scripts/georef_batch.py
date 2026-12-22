@@ -1,13 +1,8 @@
 # --- Imports and Configuration ---
 
 import sys
-
 from pathlib import Path
 import geopandas as gpd
-
-# for suppressing Magic Georeferencer's internal debugging statements
-from contextlib import redirect_stdout
-from io import StringIO
 
 from qgis.core import (
     QgsVectorLayer,
@@ -61,8 +56,8 @@ if not INDEX_PATH.is_file():
 
 # --- Photograph selection ---
 
-# select eligible photos (cty_year_id) using SQL expression 
-# with where clause from config.yml
+# select eligible photos (cty_year_id) using SQL expression, with where clause from config.yml
+# plus additional conditions specified in index.py, including georef_status = success (already processed)
 photo_ids = select_photo_ids(cfg)
 
 print(f"Selected photographs: {len(photo_ids):,}")
@@ -132,9 +127,9 @@ if not index_layer.isValid():
 
 # --- Initialize processing objects (once) ---
 
-# generator = GCPGenerator()
-# georeferencer = Georeferencer(iface=iface)
-# matcher = initialize_matcher()
+generator = GCPGenerator()
+georeferencer = Georeferencer(iface=iface)
+matcher = initialize_matcher()
 
 # --- Initialize batch counters ---
 
@@ -206,123 +201,66 @@ for _, photo in batch_gdf.iterrows():
     photo["ground_height"] = prep_result["ground_height"]
 
     # --- georeferencing ---
-    # Skip photographs that weren't successfully prepared OR have already been successfully georeferenced
-    if photo["prep_status"] != "prepared":
-        skipped += 1
-        continue
 
     output_path = paths["geotiff"]
-    if photo["georef_status"] == "success":
-        if output_path.is_file():
-            skipped += 1
-            continue
 
-# for _, photo in tracker.iterrows():
-#     photo_id = str(photo["cty_year_id"])
-#     paths = photo_paths(photo, cfg)
+    # georeference photo
+    georef_result = georeference_photo(
+        photo=photo,
+        jpeg_path=paths["jpeg"],
+        output_path=output_path,
+        matcher=matcher,
+        generator=generator,
+        georeferencer=georeferencer,
+        cfg=cfg,
+    )
 
-#     jpeg_path = paths["jpeg"]
-#     output_path = paths["geotiff"]
+    # set date
+    georef_date = QDateTime.currentDateTimeUtc()
+    georef_result["georef_date"] = georef_date # this is recorded regardless of the outcome
 
-#     # Skip photographs that weren't successfully prepared OR have already been successfully georeferenced
-#     if photo["prep_status"] != "prepared":
-#         skipped += 1
-#         continue
+    # Record successful scale and output path.
+    if georef_result["georef_status"] == "success":
 
-#     if photo["georef_status"] == "success":
-#         if output_path.is_file():
-#             skipped += 1
-#             continue
+        georef_result["scale"] = candidate_scale # scale is only populated for successful attempts
 
-#     # Stop after attempting the configured number of photographs.
-#     if chunk_size is not None and attempted >= chunk_size:
-#         print(f"Reached processing limit: {chunk_size}")
-#         break
+        georef_result["output_path"] = (
+            output_path
+            .relative_to(cfg["paths"]["data_dir"])
+            .as_posix()
+        )
 
-#     attempted += 1
+        succeeded += 1
 
-#     print(f"\n{'=' * 60}")
-#     print(f"Processing {photo_id}")
+    else:
+        georef_result["scale"] = None
+        georef_result["output_path"] = None
 
-#     try:
-#         # suppresses excess debugging
-#         # but save it to a variable for future use
-#         debug_output = StringIO()
+        if georef_result["georef_status"] == "rejected":
+            rejected += 1
+        else:
+            failed += 1
 
-#         with redirect_stdout(StringIO()):
-#             metrics = process_one_photo(
-#                 photo=photo,
-#                 jpeg_path=jpeg_path,
-#                 output_path=output_path,
-#                 matcher=matcher,
-#                 fetcher=fetcher,
-#                 generator=generator,
-#                 georeferencer=georeferencer,
-#                 cfg=cfg,
-#             )
+    # Save georeferencing results.
+    update_georef_index(
+        index_layer,
+        photo_id,
+        georef_result,
+    )
 
-#         # print just the useful metrics
-#         print(
-#             f"Matches: {metrics['match_count']} | "
-#             f"GCPs: {metrics['gcp_count']} | "
-#             f"Confidence: {metrics['confidence']:.3f} | "
-#             f"Matching time: {metrics['match_seconds']:.1f}s"
-#         )        
+# ----------
+# Batch summary
+# ----------
 
-#         # Update matching metrics.
-#         tracker_metrics = metrics
+print(f"\n{'=' * 60}")
+print("BATCH COMPLETE")
+print(f"Attempted:            {attempted}")
+print(f"Preparation failed:   {prep_failed}")
+print(f"Georeferencing failed: {failed}")
+print(f"Rejected:             {rejected}")
+print(f"Succeeded:            {succeeded}")
 
-#         update_match_metrics(
-#             TRACKER_PATH,
-#             photo_id,
-#             tracker_metrics,
-#         )
+if attempted > 0:
+    print(f"Success rate:         {succeeded / attempted:.1%}")
 
-#         update_georef_status(
-#             TRACKER_PATH,
-#             photo_id,
-#             status="success",
-#         )
-
-#         succeeded += 1
-#         print(f"SUCCESS: {photo_id}")
-
-#     except Exception as exc:
-#         failed += 1
-#         print(f"FAILED: {photo_id}: {exc}")
-
-#         failures.append({
-#             "photo_id": photo_id,
-#             "error": str(exc),
-#         })
-
-#         try:
-#             update_georef_status(
-#                 TRACKER_PATH,
-#                 photo_id,
-#                 status="failed",
-#                 error=str(exc),
-#             )
-#         except Exception as tracking_exc:
-#             print(f"Could not record failure: {tracking_exc}")
-
-# print(f"\n{'=' * 60}")
-# print("BATCH COMPLETE")
-# print(f"Batch:     {cfg['batch_name']}")
-# print(f"Attempted: {attempted}")
-# print(f"Succeeded: {succeeded}")
-# print(f"Skipped:   {skipped}")
-# print(f"Failed:    {failed}")
-
-# if attempted > 0:
-#     print(f"Success rate: {succeeded / attempted:.1%}")
-
-# if failures:
-#     print(f"\n{'-' * 60}")
-#     print("FAILURE REPORT")
-
-#     for failure in failures:
-#         print(f"\nPhoto: {failure['photo_id']}")
-#         print(f"Error: {failure['error']}")
-
-# print(f"\n{'=' * 60}")
+print(f"{'=' * 60}")
