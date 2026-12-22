@@ -1,5 +1,6 @@
 from pathlib import Path
 import yaml
+import math
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,6 +13,45 @@ def resolve_path(path):
 
     return path.resolve()
 
+# protect against typos
+def validate_config(cfg):
+    """Validate essential batch processing settings."""
+
+    chunk_size = cfg["chunk_size"]
+
+    if chunk_size is not None:
+        if type(chunk_size) is not int or chunk_size < 1:
+            raise ValueError("chunk_size must be a positive integer or null.")
+
+    subset_query = cfg["subset_query"]
+
+    if subset_query is not None:
+        if not isinstance(subset_query, str) or not subset_query.strip():
+            raise ValueError("subset_query must be a SQL expression or null.")
+
+    valid_success_fields = {
+        "match_count",
+        "inlier_count",
+        "gcp_count",
+        "confidence",
+        "geometric_score",
+        "distribution_quality",
+    }
+
+    success_field = cfg["success_field"]
+
+    if success_field not in valid_success_fields:
+        raise ValueError(f"Invalid success_field: {success_field}")
+
+    threshold = cfg["success_threshold"]
+
+    if type(threshold) not in (int, float):
+        raise ValueError("success_threshold must be numeric.")
+
+    if not math.isfinite(threshold):
+        raise ValueError("success_threshold must be finite.")
+
+
 
 def load_config(config_path=None):
     """Load settings from config.yml and resolve filesystem paths."""
@@ -23,6 +63,9 @@ def load_config(config_path=None):
 
     with open(config_path, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
+
+    # validation
+    validate_config(cfg)
 
     # Resolve data directory
     data_dir = resolve_path(cfg["data_dir"])
@@ -53,7 +96,7 @@ def photo_paths(photo, cfg):
     county = str(photo["county"]).strip().lower().replace(" ", "_")
     year = str(int(photo["year"]))
 
-    folder_path = Path(county) / year
+    folder_path = Path(year) / county
 
     return {
         "jpeg": (

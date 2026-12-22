@@ -1,7 +1,9 @@
-# machine specific paths
-mg_root: "C:/Users/eu01251115/LocalProjects/georefio" # local clone of Magic Georeferencer plugin repo root
+# full path to repository root of local clone of Magic Georeferencer plugin
+mg_root: "C:/Users/eu01251115/LocalProjects/georefio" 
 
-# relative paths
+# Data directory
+# when set to "data" subfolder of repository, this has special gitignore rules that are important!
+# either leave default or move outside of repository. do not commit entire folder to github.
 data_dir: "data"
 
 # batch management
@@ -9,16 +11,17 @@ chunk_size: 2           # maximum photos to attempt per run. Null = no limit
 
 # SQL WHERE expression to define a subset of photos for batch processing
 # leave Null to process entire table (but if you do, set a batch size)
-subset_query: "cty_year_id = 'carver_1963_wm-1dd-228'"     
+subset_query: "county = 'Carver' AND year = 1963 AND doc_scale IS NOT NULL"  
 
 # preparation 
 scale_guesses: [20000, 15840, 9600, 10000]
 
 download_timeout: 60    # seconds
 
-# georeferencing
-# success_field = Null
-#success_threshold = Null
+# georeferencing success criteria
+success_field: gcp_count
+
+success_threshold: 15
 
 # RECOMMEND LEAVING DEFAULTS FOR ALL FOLLOWING SETTINGS
 
