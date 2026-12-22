@@ -1,4 +1,4 @@
-# This module handles photo selection and database udpates for georef_index
+# This module handles photo selection (including chunk size) and database updates for georef_index
 
 import math
 import sqlite3

@@ -1,12 +1,10 @@
-import math
+# This module handles georeferencing operations, including matching, quality assessment, and transformation
+
 import numpy as np
 from PIL import Image
 
 from qgis.core import (
-    QgsCoordinateReferenceSystem,
-    QgsFeatureRequest,
-    QgsExpression,
-    NULL,
+    QgsCoordinateReferenceSystem
 )
 
 from magic_georeferencer.core.model_manager import ModelManager
@@ -240,81 +238,3 @@ def georeference_photo(
             print(f"Reason: {result['georef_error']}")
     
     return result
-
-def update_georef_index(layer, cty_year_id, values):
-    """Update processing attributes for one photograph in georef_index.
-
-    Parameters:
-        layer: QgsVectorLayer representing georef_index.
-        cty_year_id: Unique photograph identifier.
-        values: Dictionary of field names and values to update.
-    """
-
-    if not layer.isValid():
-        raise RuntimeError("Could not open georef_index.")
-
-    if layer.isEditable():
-        raise RuntimeError("georef_index is already being edited.")
-
-    # Confirm that all requested fields exist.
-    missing_fields = set(values) - set(layer.fields().names())
-
-    if missing_fields:
-        raise ValueError(f"Unknown index fields: {missing_fields}")
-
-    # Retrieve the photograph by its unique identifier.
-    expression = QgsExpression.createFieldEqualityExpression(
-        "cty_year_id",
-        str(cty_year_id),
-    )
-
-    request = QgsFeatureRequest().setFilterExpression(expression)
-
-    matches = list(layer.getFeatures(request))
-
-    if len(matches) != 1:
-        raise ValueError(
-            f"Expected one record for {cty_year_id}, "
-            f"found {len(matches)}."
-        )
-
-    feature = matches[0]
-
-    # Construct attribute updates.
-    updates = {}
-
-    for name, value in values.items():
-
-        # Convert NumPy scalars to native Python values.
-        if isinstance(value, np.generic):
-            value = value.item()
-
-        # Convert missing or non-finite values to database NULL.
-        if value is None:
-            value = NULL
-        elif isinstance(value, float) and not math.isfinite(value):
-            value = NULL
-
-        field_index = layer.fields().indexFromName(name)
-        updates[field_index] = value
-
-    # Apply and save attribute changes.
-    if not layer.startEditing():
-        raise RuntimeError("Could not start editing georef_index.")
-
-    try:
-        if not layer.changeAttributeValues(feature.id(), updates):
-            raise RuntimeError(f"Could not update {cty_year_id}.")
-
-        if not layer.commitChanges():
-            raise RuntimeError(
-                f"Could not save changes: {layer.commitErrors()}"
-            )
-
-    except Exception:
-        if layer.isEditable():
-            layer.rollBack()
-
-        raise
-
-    print(f"Updated georef_index: {cty_year_id}")
