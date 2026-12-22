@@ -1,33 +1,39 @@
-# machine specific paths
-mg_root: "C:/Users/eu01251115/LocalProjects/georefio" # local clone of Magic Georeferencer plugin repo root
+# full path to repository root of local clone of Magic Georeferencer plugin
+mg_root: "C:/Users/eu01251115/LocalProjects/georefio" 
 
-# relative paths
+# Data directory
+# when set to "data" subfolder of repository, this has special gitignore rules!
+# either leave default or move out of repository. do not commit entire folder to github.
 data_dir: "data"
+
+# SQL WHERE expression to select a set of photos from georef_index
+# leave Null to process entire table (but if you do, set a batch size)
+subset_query: "county = 'Carver' AND year = 1963 AND doc_scale IS NOT NULL"  
 
 # batch management
 chunk_size: 2           # maximum photos to attempt per run. Null = no limit
 
-# SQL WHERE expression to define a subset of photos for batch processing
-# leave Null to process entire table (but if you do, set a batch size)
-subset_query: "cty_year_id = 'carver_1963_wm-1dd-228'"     
-
 # preparation 
-scale_guesses: []
+scale_guesses: [20000, 15840, 9600, 10000]
 
 download_timeout: 60    # seconds
+
+# georeferencing success criteria
+success_field: gcp_count
+
+success_threshold: 15
 
 # RECOMMEND LEAVING DEFAULTS FOR ALL FOLLOWING SETTINGS
 
 # matching parameters
 matching:
-  reference_source: mngeo_wms      # options: mngeo_wms or esri_world_imagery. 
   reference_size: 832
   match_size: 512
   confidence_threshold: 0.20
   min_gcps: 6
 
-  wms:
-    url: "https://imageserver.gisdata.mn.gov/cgi-bin/wms"
+  wms:    # reference imagery
+    url: "https://imageserver.gisdata.mn.gov/cgi-bin/wms" # should be a UTM WMS
     layer: doq
     reference_crs: EPSG:26915
     version: "1.1.1"
@@ -36,7 +42,7 @@ matching:
 
 # georeferencing paramters
 georeferencing:
-  target_crs: EPSG:26915
+  target_crs: EPSG:26915    # must match reference crs!
   transform: polynomial_1
   resampling: cubic
   compression: LZW
