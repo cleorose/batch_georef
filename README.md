@@ -17,9 +17,9 @@ The batch workflow requires:
 
 The QGIS environment is the primary environment for this workflows.  
 
-The uv environment and Jupyter notebooks are optional and are primarily provided for development, documentation, and reproducibility. They were used to create georef_index by cleaning the historic_airphoto_index feature class. See "Index Preparation" for more details.  
+The uv environment and Jupyter notebooks are optional and are primarily provided for development, documentation, and reproducibility. They were used to create georef_index by cleaning the historic_airphoto_index feature class. See "Index Preparation" for more details. To use these notebooks, reproduce the uv environment using uv sync --locked.  
 
-The schema of georef_index is documented in the notebook 02_georef_index_prep.ipynb, including field definitions. 
+The schema of georef_index is documented below, as well as in the notebook 02_georef_index_prep.ipynb.
 
 ## Setup
 
@@ -33,10 +33,11 @@ The schema of georef_index is documented in the notebook 02_georef_index_prep.ip
                 python -m pip install --user “transformers>=4.30.0”   
                 python -m pip install --user “huggingface-hub>=0.16.0”   
                 python -m pip install --user “scipy>=1.9.0”  
-                python -m pip install --user “torch>=2.0.0 torchvision>=0.15.0”   
+                python -m pip install --user “torch>=2.0.0"  
+                python -m pip install --user "torchvision>=0.15.0”   
         c. Wait for these to complete. PyTorch may take over 5 minutes.  
         d. Restart QGIS.  
-5. 
+5. Download the model weights (instructions coming soon).
 
 ## Workflow
 1. Open a QGIS project. 
