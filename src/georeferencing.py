@@ -10,6 +10,8 @@ from qgis.core import (
     QgsCoordinateReferenceSystem
 )
 
+from huggingface_hub.constants import HF_HUB_CACHE
+
 from magic_georeferencer.core.model_manager import ModelManager
 from magic_georeferencer.core.matcher import Matcher
 
@@ -43,7 +45,9 @@ def load_photo_image(image_path):
 def initialize_matcher():
     """Load the matching model and return a ready-to-use Matcher."""
 
-    model_manager = ModelManager()
+    model_manager = ModelManager(weights_dir=HF_HUB_CACHE)
+
+    print("Model cache:", model_manager.weights_dir)
 
     print("Model weights available:", model_manager.weights_exist())
     print("Device info:", model_manager.get_device_info())

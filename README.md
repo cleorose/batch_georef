@@ -24,20 +24,27 @@ The schema of georef_index is documented below, as well as in the notebook 02_ge
 ## Setup
 
 1. Clone this repository. 
-2. Clone the Magic Georeferencing repository: https://github.com/FungoBungaloid/georefio  
-3. Install QGIS: https://qgis.org/download/ This workflow was developed with LTR 3.44 (Solothurn).
-4. Install Magic Georeferencer's dependencies in the QGIS environment:  
+2. Clone the Magic Georeferencing repository: https://github.com/FungoBungaloid/georefio
+3. Update config.yml with the local path to the cloned Magic Georeferencer repository root.  
+4. Install QGIS: https://qgis.org/download/ This workflow was developed with LTR 3.44 (Solothurn).
+5. Install Magic Georeferencer's dependencies in the QGIS environment:  
         a. Open OSGeo4W Shell, which should have been installed alongside QGIS.  
         b. Run these commands one at a time:  
-                python -m pip install --user “opencv-python>=4.8.0”     
-                python -m pip install --user “transformers>=4.30.0”   
-                python -m pip install --user “huggingface-hub>=0.16.0”   
-                python -m pip install --user “scipy>=1.9.0”  
-                python -m pip install --user “torch>=2.0.0"  
-                python -m pip install --user "torchvision>=0.15.0”   
+                `python -m pip install --user “opencv-python>=4.8.0”`     
+                `python -m pip install --user “transformers>=4.30.0”`   
+                `python -m pip install --user “huggingface-hub>=0.16.0”`   
+                `python -m pip install --user “scipy>=1.9.0”`  
+                `python -m pip install --user “torch>=2.0.0"`  
+                `python -m pip install --user "torchvision>=0.15.0”`   
         c. Wait for these to complete. PyTorch may take over 5 minutes.  
         d. Restart QGIS.  
-5. Download the model weights (instructions coming soon).
+6. Download the MatchAnything model weights from Hugging Face. These are cached locally for all future use.  
+        a. **Optional**: Set a custom Hugging Face cache location. By default, weights are cached in a %USERPROFILE%\.cache\huggingface directory. To store them elsewhere, open windows cmd prompt and set the HF_HOME environment variable by running `setx HF_HOME "F:\huggingface"` (replace the path with your preferred location). **Restart QGIS**. To check the cache location, run:  
+        `from huggingface_hub.constants import HF_HUB_CACHE`  
+        `print(HF_HUB_CACHE)`  
+        b. Open the QGIS Python console and run the `model_setup.py` script found in the **scripts** folder. (QGIS Plugins menu > Python Console > Show Editor button > Open Script button > browse to script)  
+        c. Confirm that the console reports `Model setup completed successfully` and prints the expected model cache location.    
+        d. The model only needs to be downloaded once per cache location. The setup script can be rerun to verify the installation.  
 
 ## Workflow
 1. Open a QGIS project. 
@@ -48,7 +55,15 @@ The schema of georef_index is documented below, as well as in the notebook 02_ge
 6. In this editor's menu bar, click the **Open Script...** button (looks like a yellow folder being opened)
 7. Browse to this repository and open **georef_batch.py** from the **scripts** folder. 
 8. Click the **Run Script** button (green triangle). QGIS will be unresponsive while the batch is processing, so it's recommended to start with a small chunk size (e.g. less than 5) to test configuration before committing to a larger batch. 
-9. GeoTIFFs will be added to the QGIS project as they are produced for examination. The georef_index attribute table contains metrics and logs of workflow outcomes. For help interpreting this table, see the "Schema" section below. 
+9. GeoTIFFs will be added to the QGIS project as they are produced for examination. The georef_index attribute table contains metrics and logs of workflow outcomes. For help interpreting this table, see the "Schema" section below.   
+  
+### Viewing reference imagery    
+**Optional**: To view the 1991 FSA imagery that this workflow uses as a reference by default, add the MnGeo WMS server:  
+a. With QGIS open, press Crtl + Shift + W to open the "Add WMS Layer" dialogue (also found at the Layer > Add Layer menu)
+b. Click the **New** button. Enter "MnGeo WMS" as the name and the URL from [MnGeo's documentation](https://mn.gov/mngeo/gis-data-and-maps/web-map-services/mngeo-image-service/technical.jsp), probably https://imageserver.gisdata.mn.gov/cgi-bin/wms?. Click Ok.  
+c. With this new connection selected in the top dropdown, click **Connect**.  
+d. Browse to the **Statewide** folder and find "doq - 1991 bw USGS". Click **Add**.  
+e. This WMS connection can now be fond in the Browser panel on the left of the QGIS interface. 
 
 ### For development:
 To reload QGIS's cache after making any changes to the modules in src, run the reload_modules.py script in the QGIS console. 
