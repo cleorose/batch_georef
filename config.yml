@@ -1,11 +1,3 @@
-# full path to repository root of local clone of Magic Georeferencer plugin
-mg_root: "C:/Users/eu01251115/LocalProjects/georefio" 
-
-# Data directory
-# when set to "data" subfolder of repository, this has special gitignore rules!
-# either leave default or move out of repository. do not commit entire folder to github.
-data_dir: "data"
-
 # SQL WHERE expression to select a set of photos from georef_index
 # leave Null to process entire table (but if you do, set a batch size)
 subset_query: "county = 'Carver' AND year = 1963 AND doc_scale IS NOT NULL"  
@@ -22,6 +14,14 @@ download_timeout: 60    # seconds
 success_field: gcp_count
 
 success_threshold: 15
+
+# full path to repository root of local clone of Magic Georeferencer plugin
+mg_root: "C:/Users/eu01251115/LocalProjects/georefio" 
+
+# Data directory
+# when set to "data" subfolder of repository, this has special gitignore rules!
+# either leave default or move out of repository. do not commit entire folder to github.
+data_dir: "data"
 
 # RECOMMEND LEAVING DEFAULTS FOR ALL FOLLOWING SETTINGS
 
