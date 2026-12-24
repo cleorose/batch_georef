@@ -31,8 +31,8 @@ The schema of georef_index is documented below, as well as in the notebook 02_ge
         a. Open OSGeo4W Shell, which should have been installed alongside QGIS.  
         b. Run these commands one at a time:  
                 `python -m pip install --user “opencv-python>=4.8.0”`     
-                `python -m pip install --user “transformers>=4.30.0”`   
-                `python -m pip install --user “huggingface-hub>=0.16.0”`   
+                `python -m pip install --user “transformers>=4.30.0'`   
+                `python -m pip install --user “huggingface-hub>=0.16.0'`   
                 `python -m pip install --user “scipy>=1.9.0”`  
                 `python -m pip install --user “torch>=2.0.0"`  
                 `python -m pip install --user "torchvision>=0.15.0”`   
